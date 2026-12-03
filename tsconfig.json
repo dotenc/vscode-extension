@@ -1,6 +1,9 @@
 {
-	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
+		"target": "ESNext",
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
 		"module": "CommonJS",
 		"moduleResolution": "Node",
 		"allowJs": true,

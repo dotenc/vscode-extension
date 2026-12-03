@@ -1,6 +1,15 @@
 .vscode/**
+.github/**
+.dotenc/**
+.env
+.env.*
+.gitattributes
 .gitignore
+.node-version
+AGENTS.md
 bun.lock
+coverage/**
+docs/**
 tsconfig.json
 tests/**
 src/**/*.test.js

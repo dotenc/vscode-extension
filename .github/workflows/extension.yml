@@ -1,0 +1,99 @@
+name: Extension CI and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pre_release:
+        description: Publish a pre-release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.5'
+      - run: bun install --frozen-lockfile
+      - run: bun audit
+      - run: bun run typecheck
+      - run: bun run test:coverage
+      - name: Package and check VSIX
+        env:
+          PRE_RELEASE: ${{ inputs.pre_release }}
+        run: |
+          flags=()
+          if [[ "$PRE_RELEASE" == "true" ]]; then
+            flags+=(--pre-release)
+          fi
+          vsix="$RUNNER_TEMP/dotenc.vsix"
+          bun run package --out "$vsix" "${flags[@]}"
+          unzip -Z1 "$vsix" | awk '
+            /^extension\/(\.env($|[.\/])|\.dotenc\/|\.github\/|tests\/)/ {
+              print "Unexpected file in VSIX: " $0
+              status = 1
+            }
+            END { exit status }
+          '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dotenc-vsix
+          path: ${{ runner.temp }}/dotenc.vsix
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extension-coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.MARKETPLACE_PUBLISH_ENABLED == 'true'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: marketplace
+    concurrency:
+      group: marketplace-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.5'
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dotenc-vsix
+          path: ${{ runner.temp }}/release
+      - uses: dotenc/dotenc/actions/setup@e8d766a0d262e667c5e6af0dbe9b2c8e6301a842
+        with:
+          version: '0.15.8'
+      - name: Publish to both marketplaces
+        env:
+          DOTENC_PRIVATE_KEY_BASE64: ${{ secrets.DOTENC_PRIVATE_KEY_BASE64 }}
+          PRE_RELEASE: ${{ inputs.pre_release }}
+        run: |
+          : "${DOTENC_PRIVATE_KEY_BASE64:?Set the marketplace environment's dotenc bootstrap secret}"
+          dotenc run --strict --local-only -e marketplace -- \
+            bash .github/scripts/publish.sh "$PRE_RELEASE" "$RUNNER_TEMP/release/dotenc.vsix"

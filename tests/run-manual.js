@@ -10,7 +10,9 @@ const {
 async function main() {
 	const extensionDevelopmentPath = path.resolve(__dirname, "..")
 	const extensionTestsPath = path.resolve(__dirname, "suite", "manual-setup.js")
-	const workspacePath = path.resolve(__dirname, "fixtures", "workspace-dev")
+	const workspacePath = process.env.DOTENC_DEV_WORKSPACE
+		? path.resolve(process.env.DOTENC_DEV_WORKSPACE)
+		: path.resolve(__dirname, "fixtures", "workspace-dev")
 
 	console.log("Opening VS Code with dotenc extension... close the window when done.\n")
 
@@ -21,6 +23,12 @@ async function main() {
 			extensionTestsPath,
 			vscodeExecutablePath: resolveVSCodeExecutable(downloadedExecutable),
 			launchArgs: [workspacePath, "--disable-extensions"],
+			extensionTestsEnv: {
+				DOTENC_VSCODE_TEST: "1",
+				DOTENC_CLI_PATH: process.env.DOTENC_CLI_PATH
+					? path.resolve(process.env.DOTENC_CLI_PATH)
+					: "dotenc",
+			},
 		})
 	} catch {
 		// VS Code closed by the user — expected

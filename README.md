@@ -1,7 +1,7 @@
 # dotenc VS Code Extension
 
-![Visual Studio Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/dotenc.dotenc-vscode-extension)
-![Open VSX Version](https://img.shields.io/open-vsx/v/dotenc/dotenc-vscode-extension)
+[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC)](https://marketplace.visualstudio.com/items?itemName=dotenc.dotenc-vscode-extension)
+[![Open VSX Version](https://img.shields.io/open-vsx/v/dotenc/dotenc-vscode-extension)](https://open-vsx.org/extension/dotenc/dotenc-vscode-extension)
 
 Open encrypted dotenc environment files as regular dotenv documents in VS Code.
 
@@ -56,7 +56,7 @@ It checks for a newer CLI version lazily after the first actual dotenc CLI
 operation, and version/install/update helpers run outside the workspace
 directory.
 
-To disable CLI update checks:
+To disable the extension's check for a newer CLI:
 
 ```sh
 export DOTENC_SKIP_UPDATE_CHECK=1
@@ -64,5 +64,5 @@ export DOTENC_SKIP_UPDATE_CHECK=1
 
 ## Reference
 
-- Repository: https://github.com/dotenc/dotenc
-- CLI and workflow docs: https://github.com/dotenc/dotenc#readme
+- [Extension source and issues](https://github.com/dotenc/vscode-extension)
+- [CLI and workflow docs](https://github.com/dotenc/dotenc#readme)
