@@ -4,7 +4,7 @@ Both registries use `dotenc.dotenc-vscode-extension`. Use the existing `dotenc` 
 
 ## Trusted Publishing
 
-Register the workflow in both registries after it is on `main`. The GitHub Actions environment restricts publishing to `main`. The workflow obtains short-lived credentials at publish time.
+Register the workflow in both registries before dispatching it. The GitHub Actions environment restricts publishing to `main`. The workflow obtains short-lived credentials at publish time.
 
 | Field | Value |
 | --- | --- |
@@ -18,11 +18,11 @@ Register the workflow in both registries after it is on `main`. The GitHub Actio
 
 ## Cutover
 
-1. Merge the documentation changes in [dotenc/dotenc](https://github.com/dotenc/dotenc). Give `/integrations/vscode/` a source file in that repo, so its docs build never depends on a second checkout.
-2. Verify that the VSIX installs in VS Code and that the extension works with its minimum supported and current CLI releases. For CLI changes affecting extension commands or JSON output, also check the candidate executable with `DOTENC_CLI_PATH`.
-3. Remove the monorepo's publishing workflow and extension-specific build, audit, and coverage jobs after standalone CI is running. Keep the extension audit in the security review and verify the CLI installer uses the published extension ID.
-4. Once the old publishing workflow is off and both Trusted Publishing registrations are in place, set the `MARKETPLACE_PUBLISH_ENABLED` repository variable to `true`.
-5. Bump `package.json` on `main`, then manually dispatch the **Extension CI and release** workflow from `main`. Select the pre-release input for a pre-release. Verify the new version on both listings after the workflow completes.
-6. Remove the superseded `marketplace` environment from the standalone repository after the first successful release.
+1. Choose a version in `package.json` that neither registry has published. Use a pre-release for the first standalone publish and keep the old workflow's version unchanged.
+2. Set the `MARKETPLACE_PUBLISH_ENABLED` repository variable to `true`, then manually dispatch **Extension CI and release** from `main` with the pre-release option. Verify that both listings report the version as a pre-release and that its VSIX installs. Clear the variable after the test while the monorepo workflow is still present.
+3. Remove the monorepo's extension publishing workflow and extension-specific build, audit, and coverage jobs. Keep the extension guide for `/integrations/vscode/` in the monorepo and audit the standalone repo separately.
+4. After the cleanup lands, enable publishing in the standalone repo. Remove the monorepo's unused `VSCE_PAT` and `OVSX_PAT` Actions secrets and the superseded `marketplace` environment in the standalone repo.
+
+For CLI changes affecting extension commands or JSON output, verify the extension with the candidate executable using `DOTENC_CLI_PATH` as well as the minimum supported and current CLI releases.
 
 The workflow gives both publishers the VSIX built and checked by its validation job. A rerun can recover a partial publish because it skips versions a registry already accepted.
