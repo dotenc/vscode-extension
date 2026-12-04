@@ -1,0 +1,28 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.4.1/schema.json",
+	"files": {
+		"includes": [
+			"src/**",
+			"**/*.json",
+			"!!**/.vscode-test",
+			"!!**/node_modules"
+		]
+	},
+	"formatter": {
+		"indentStyle": "tab"
+	},
+	"linter": {
+		"rules": {
+			"recommended": true,
+			"performance": {
+				"noAccumulatingSpread": "off"
+			}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double",
+			"semicolons": "asNeeded"
+		}
+	}
+}
