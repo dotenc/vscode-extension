@@ -20,8 +20,9 @@ Register the workflow in both registries before dispatching it. The GitHub Actio
 
 1. Choose a version in `package.json` that neither registry has published. Use a pre-release for the first standalone publish and keep the old workflow's version unchanged.
 2. Set the `MARKETPLACE_PUBLISH_ENABLED` repository variable to `true`, then manually dispatch **Extension CI and release** from `main` with the pre-release option. Verify that both listings report the version as a pre-release and that its VSIX installs. Clear the variable after the test while the monorepo workflow is still present.
-3. Remove the monorepo's extension publishing workflow and extension-specific build, audit, and coverage jobs. Keep the extension guide for `/integrations/vscode/` in the monorepo and audit the standalone repo separately.
-4. After the cleanup lands, enable publishing in the standalone repo. Remove the monorepo's unused `VSCE_PAT` and `OVSX_PAT` Actions secrets and the superseded `marketplace` environment in the standalone repo.
+3. Publish a new stable version from the standalone repository with the pre-release option off. Verify that both registries serve it as stable and point to the standalone repository.
+4. Remove the monorepo's extension publishing workflow and extension-specific build, audit, and coverage jobs. Keep the extension guide for `/integrations/vscode/` in the monorepo and audit the standalone repo separately.
+5. After the cleanup lands, remove the monorepo's unused `VSCE_PAT` and `OVSX_PAT` Actions secrets and the superseded `marketplace` environment in the standalone repo.
 
 For CLI changes affecting extension commands or JSON output, verify the extension with the candidate executable using `DOTENC_CLI_PATH` as well as the minimum supported and current CLI releases.
 
