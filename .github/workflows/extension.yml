@@ -67,7 +67,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.MARKETPLACE_PUBLISH_ENABLED == 'true'
     needs: validate
     runs-on: ubuntu-latest
-    environment: marketplace
+    environment: dotenc-extension-publishing
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: marketplace-publish
       cancel-in-progress: false
@@ -86,14 +89,14 @@ jobs:
         with:
           name: dotenc-vsix
           path: ${{ runner.temp }}/release
-      - uses: dotenc/dotenc/actions/setup@e8d766a0d262e667c5e6af0dbe9b2c8e6301a842
-        with:
-          version: '0.15.8'
       - name: Publish to both marketplaces
         env:
-          DOTENC_PRIVATE_KEY_BASE64: ${{ secrets.DOTENC_PRIVATE_KEY_BASE64 }}
           PRE_RELEASE: ${{ inputs.pre_release }}
         run: |
-          : "${DOTENC_PRIVATE_KEY_BASE64:?Set the marketplace environment's dotenc bootstrap secret}"
-          dotenc run --strict --local-only -e marketplace -- \
-            bash .github/scripts/publish.sh "$PRE_RELEASE" "$RUNNER_TEMP/release/dotenc.vsix"
+          unset VSCE_PAT OVSX_PAT
+          flags=(--packagePath "$RUNNER_TEMP/release/dotenc.vsix")
+          if [[ "$PRE_RELEASE" == "true" ]]; then
+            flags+=(--pre-release)
+          fi
+          bun --no-env-file run publish:vsce "${flags[@]}"
+          bun --no-env-file run publish:ovsx "${flags[@]}"
