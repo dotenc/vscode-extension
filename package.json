@@ -2,7 +2,7 @@
 	"name": "dotenc-vscode-extension",
 	"displayName": "dotenc",
 	"description": "Seamless editing for dotenc encrypted environment files.",
-	"version": "0.8.1",
+	"version": "0.8.2",
 	"publisher": "dotenc",
 	"icon": "assets/logo-square.png",
 	"license": "MIT",
@@ -177,7 +177,7 @@
 		"follow-redirects": "1.16.2",
 		"glob": "14.0.6",
 		"minimatch": "11.0.10",
-		"@azure/msal-node": "7.1.0",
+		"@azure/msal-node": "7.2.4",
 		"serialize-javascript": "7.1.4"
 	}
 }
